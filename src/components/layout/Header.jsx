@@ -118,6 +118,8 @@ export const Header = ({ activeTab, setActiveTab, onOpenMobileMenu, collapsed, s
 
   const getPageTitle = () => {
     switch (activeTab) {
+      case 'home': return 'Home & Features';
+      case 'about': return 'About Us & Guide';
       case 'dashboard': return 'Dashboard Overview';
       case 'calculator': return 'Smart Barbell Calculator';
       case 'converter': return 'Weight Conversion (KG ⇄ LBS)';
@@ -136,6 +138,8 @@ export const Header = ({ activeTab, setActiveTab, onOpenMobileMenu, collapsed, s
 
   const getMobileTitle = () => {
     switch (activeTab) {
+      case 'home': return 'Home';
+      case 'about': return 'About Us';
       case 'dashboard': return 'Dashboard';
       case 'calculator': return 'Calculator';
       case 'converter': return 'Conversion';

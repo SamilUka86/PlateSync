@@ -18,6 +18,8 @@ import { useUserActivityTracker } from './hooks/useUserActivityTracker';
 import { isDesignatedAdminEmail } from './utils/adminSecurity';
 
 // Pages
+import { HomePage } from './pages/home/HomePage';
+import { AboutUsPage } from './pages/about/AboutUsPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { CalculatorPage } from './pages/calculator/CalculatorPage';
 import { WeightConversionPage } from './pages/converter/WeightConversionPage';
@@ -32,6 +34,7 @@ import { ProfilePage } from './pages/profile/ProfilePage';
 import { SettingsPage } from './pages/settings/SettingsPage';
 
 import { 
+  Home,
   LayoutDashboard, 
   Calculator, 
   Dumbbell, 
@@ -114,13 +117,13 @@ const MainAppLayout = () => {
       const mode = localStorage.getItem('platesync_demo_access_mode') || 'calculator-only';
       const savedTab = localStorage.getItem('platesync_active_tab');
       if (isDemo && mode === 'calculator-only') {
-        if (savedTab === 'converter' || savedTab === 'calculator') return savedTab;
-        return 'calculator';
+        if (savedTab === 'converter' || savedTab === 'calculator' || savedTab === 'home' || savedTab === 'about') return savedTab;
+        return 'home';
       }
 
       if (savedTab) return savedTab;
     } catch (e) {}
-    return 'calculator';
+    return 'home';
   });
 
   // Load platform settings (announcements & maintenance mode)
@@ -195,7 +198,7 @@ const MainAppLayout = () => {
   useEffect(() => {
     if (!loading && !currentUser && !isDemoMode) {
       if (activeTab === 'dashboard') {
-        setActiveTab('calculator');
+        setActiveTab('home');
       }
     }
   }, [currentUser, isDemoMode, loading, activeTab]);
@@ -291,7 +294,7 @@ const MainAppLayout = () => {
     );
   }
 
-  const isTabLocked = (!currentUser || (isDemoMode && demoAccessMode === 'calculator-only')) && activeTab !== 'calculator' && activeTab !== 'converter';
+  const isTabLocked = (!currentUser || (isDemoMode && demoAccessMode === 'calculator-only')) && activeTab !== 'calculator' && activeTab !== 'converter' && activeTab !== 'home' && activeTab !== 'about';
 
   return (
     <div className="min-h-screen bg-midnight-bg text-slate-100 flex flex-col">
@@ -345,6 +348,8 @@ const MainAppLayout = () => {
             />
           ) : (
             <>
+              {activeTab === 'home' && <HomePage setActiveTab={handleSetActiveTab} />}
+              {activeTab === 'about' && <AboutUsPage setActiveTab={handleSetActiveTab} />}
               {activeTab === 'dashboard' && <DashboardPage setActiveTab={handleSetActiveTab} />}
               {activeTab === 'calculator' && (
                 <CalculatorPage 
@@ -407,15 +412,12 @@ const MainAppLayout = () => {
       {/* Mobile Bottom Navigation Bar */}
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-midnight-card/95 border-t border-midnight-border px-3 py-2 flex items-center justify-around backdrop-blur-xl">
         <button
-          onClick={() => handleSetActiveTab('dashboard')}
+          onClick={() => handleSetActiveTab('home')}
           className={`flex flex-col items-center gap-1 py-1 px-2 rounded-xl transition ${
-            activeTab === 'dashboard' ? 'text-neon-cyan' : 'text-slate-400 hover:text-white'
+            activeTab === 'home' ? 'text-neon-cyan' : 'text-slate-400 hover:text-white'
           }`}
         >
-          <div className="relative">
-            <LayoutDashboard className="w-4 h-4" />
-            {!currentUser && <Lock className="w-2.5 h-2.5 absolute -top-1 -right-2 text-slate-500" />}
-          </div>
+          <Home className="w-4 h-4" />
           <span className="text-[10px] font-bold">Home</span>
         </button>
 
