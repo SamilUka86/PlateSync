@@ -48,11 +48,14 @@ export const Sidebar = ({ activeTab, setActiveTab, isMobileOpen, setIsMobileOpen
 
   // Home features dropdown state
   const isCurrentTabInHome = activeTab === 'home' || HOME_SUB_ITEMS.some(item => item.id === activeTab);
-  const [isHomeDropdownOpen, setIsHomeDropdownOpen] = useState(true);
+  const [isHomeDropdownOpen, setIsHomeDropdownOpen] = useState(() => isCurrentTabInHome);
 
-  // Automatically ensure dropdown opens when on any home sub-item
+  // Automatically collapse upwards when navigating to About Us (or Profile / Settings),
+  // and expand downwards when navigating to Home or any of its sub-items
   useEffect(() => {
-    if (isCurrentTabInHome) {
+    if (activeTab === 'about' || activeTab === 'profile' || activeTab === 'settings') {
+      setIsHomeDropdownOpen(false);
+    } else if (isCurrentTabInHome) {
       setIsHomeDropdownOpen(true);
     }
   }, [activeTab, isCurrentTabInHome]);
@@ -82,6 +85,9 @@ export const Sidebar = ({ activeTab, setActiveTab, isMobileOpen, setIsMobileOpen
   };
 
   const handleSelectTab = (tabId) => {
+    if (tabId === 'about' || tabId === 'profile' || tabId === 'settings') {
+      setIsHomeDropdownOpen(false);
+    }
     setActiveTab(tabId);
     if (setIsMobileOpen) setIsMobileOpen(false);
   };
@@ -207,9 +213,15 @@ export const Sidebar = ({ activeTab, setActiveTab, isMobileOpen, setIsMobileOpen
                 )}
               </div>
 
-              {/* Sub-Items Dropdown: Dashboard to Body Weight */}
-              {!collapsed && isHomeDropdownOpen && (
-                <div className="mt-1 ml-3 pl-2 border-l border-midnight-border/70 space-y-1 animate-in fade-in duration-150">
+              {/* Sub-Items Dropdown: Dashboard to Body Weight (Smooth Upward Collapse / Downward Expand) */}
+              {!collapsed && (
+                <div
+                  className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                    isHomeDropdownOpen
+                      ? 'max-h-[600px] opacity-100 mt-1 ml-3 pl-2 border-l border-midnight-border/70 space-y-1'
+                      : 'max-h-0 opacity-0 pointer-events-none mt-0 ml-3 pl-2 border-l border-transparent'
+                  }`}
+                >
                   {HOME_SUB_ITEMS.map((item) => {
                     const Icon = item.icon;
                     const isActive = activeTab === item.id;

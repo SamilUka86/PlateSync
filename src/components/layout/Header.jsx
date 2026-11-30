@@ -230,15 +230,16 @@ export const Header = ({ activeTab, setActiveTab, onOpenMobileMenu, collapsed, s
           </div>
         )}
 
-        {/* Guest Sign In Button */}
+        {/* Guest Sign In Button (Responsive: compact & proportional on mobile, expanded on sm+) */}
         {!currentUser && !isDemoMode && (
           <button
             onClick={onOpenAuth}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-neon-cyan hover:bg-[#29bfcd] text-slate-950 font-black text-xs transition shadow-md shadow-neon-cyan/25 active:scale-95"
+            className="shrink-0 flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-neon-cyan hover:bg-[#29bfcd] text-slate-950 font-extrabold text-[11px] sm:text-xs transition shadow-md shadow-neon-cyan/25 active:scale-95"
             title="Sign in or register account"
+            aria-label="Sign In"
           >
-            <LogIn className="w-3.5 h-3.5" />
-            <span>Sign In</span>
+            <LogIn className="w-3.5 h-3.5 shrink-0" />
+            <span className="whitespace-nowrap">Sign In</span>
           </button>
         )}
 

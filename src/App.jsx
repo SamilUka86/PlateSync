@@ -118,12 +118,13 @@ const MainAppLayout = () => {
       const savedTab = localStorage.getItem('platesync_active_tab');
       if (isDemo && mode === 'calculator-only') {
         if (savedTab === 'converter' || savedTab === 'calculator' || savedTab === 'home' || savedTab === 'about') return savedTab;
-        return 'home';
+        return 'about';
       }
 
       if (savedTab) return savedTab;
     } catch (e) {}
-    return 'home';
+    // Default route for new users is About Us & Platform Guide
+    return 'about';
   });
 
   // Load platform settings (announcements & maintenance mode)
@@ -194,11 +195,11 @@ const MainAppLayout = () => {
     setActiveTab(newTab);
   };
 
-  // If a guest user lands on 'dashboard', automatically direct them to 'calculator'
+  // If a guest user lands on 'dashboard', automatically direct them to 'about'
   useEffect(() => {
     if (!loading && !currentUser && !isDemoMode) {
       if (activeTab === 'dashboard') {
-        setActiveTab('home');
+        setActiveTab('about');
       }
     }
   }, [currentUser, isDemoMode, loading, activeTab]);

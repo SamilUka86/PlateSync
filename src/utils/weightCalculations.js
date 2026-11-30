@@ -26,6 +26,7 @@ export const BARBELL_PRESETS = [
   { id: 'oly-lb-45', name: 'Olympic Barbell 45 lbs', weight: 45, unit: 'LBS', isLegPress45: false },
   { id: 'oly-kg-15', name: "Women's Olympic Barbell 15 kg", weight: 15, unit: 'KG', isLegPress45: false },
   { id: 'oly-lb-35', name: "Women's Barbell 35 lbs", weight: 35, unit: 'LBS', isLegPress45: false },
+  { id: 'zero-bar-0', name: 'Zero Barbell 0 kg (Cable / Bodyweight / Sled)', weight: 0, unit: 'KG', isLegPress45: false },
   { id: 'leg-press-45', name: '45-Degree Leg Press', weight: 0, unit: 'KG', isLegPress45: true },
   { id: 'ez-curl', name: 'EZ Curl Bar 10 kg', weight: 10, unit: 'KG', isLegPress45: false },
   { id: 'smith-machine', name: 'Smith Machine Bar 7 kg', weight: 7, unit: 'KG', isLegPress45: false },
