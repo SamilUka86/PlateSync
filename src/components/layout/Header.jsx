@@ -123,6 +123,7 @@ export const Header = ({ activeTab, setActiveTab, onOpenMobileMenu, collapsed, s
       case 'dashboard': return 'Dashboard Overview';
       case 'calculator': return 'Smart Barbell Calculator';
       case 'converter': return 'Weight Conversion (KG ⇄ LBS)';
+      case 'attendance': return 'Gym Attendance Tracker';
       case 'tracker': return 'Workout Tracker & Logging';
       case 'planner': return 'Weekly Workout Planner (Mon - Sun)';
       case 'library': return 'Exercise Library & Programs';
@@ -143,6 +144,7 @@ export const Header = ({ activeTab, setActiveTab, onOpenMobileMenu, collapsed, s
       case 'dashboard': return 'Dashboard';
       case 'calculator': return 'Calculator';
       case 'converter': return 'Conversion';
+      case 'attendance': return 'Attendance';
       case 'tracker': return 'Tracker';
       case 'planner': return 'Weekly Planner';
       case 'library': return 'Exercises';

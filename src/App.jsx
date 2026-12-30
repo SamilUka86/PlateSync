@@ -23,6 +23,7 @@ import { AboutUsPage } from './pages/about/AboutUsPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { CalculatorPage } from './pages/calculator/CalculatorPage';
 import { WeightConversionPage } from './pages/converter/WeightConversionPage';
+import { GymAttendancePage } from './pages/attendance/GymAttendancePage';
 import { WorkoutTrackerPage } from './pages/workout/WorkoutTrackerPage';
 import { WeeklyPlannerPage } from './pages/planner/WeeklyPlannerPage';
 import { ExerciseLibraryPage } from './pages/library/ExerciseLibraryPage';
@@ -188,18 +189,32 @@ const MainAppLayout = () => {
     };
   }, [activeTab]);
 
+  const [postAuthTab, setPostAuthTab] = useState(null);
+
   const handleSetActiveTab = (newTab) => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     if (document.documentElement) document.documentElement.scrollTop = 0;
     if (document.body) document.body.scrollTop = 0;
+
+    // Require login for Gym Attendance; redirect guest to login flow and return after auth
+    if (newTab === 'attendance' && (!currentUser || isDemoMode || currentUser?.isDemo)) {
+      setPostAuthTab('attendance');
+      setShowAuthModal(true);
+      return;
+    }
+
     setActiveTab(newTab);
   };
 
-  // If a guest user lands on 'dashboard', automatically direct them to 'about'
+  // If a guest user lands on 'dashboard', automatically direct them to 'about';
+  // if a guest lands directly on 'attendance', prompt login and return to 'attendance'
   useEffect(() => {
-    if (!loading && !currentUser && !isDemoMode) {
+    if (!loading && (!currentUser || isDemoMode || currentUser?.isDemo)) {
       if (activeTab === 'dashboard') {
         setActiveTab('about');
+      } else if (activeTab === 'attendance') {
+        setPostAuthTab('attendance');
+        setShowAuthModal(true);
       }
     }
   }, [currentUser, isDemoMode, loading, activeTab]);
@@ -359,6 +374,7 @@ const MainAppLayout = () => {
                 />
               )}
               {activeTab === 'converter' && <WeightConversionPage setActiveTab={handleSetActiveTab} />}
+              {activeTab === 'attendance' && <GymAttendancePage />}
               {activeTab === 'tracker' && <WorkoutTrackerPage setActiveTab={handleSetActiveTab} />}
               {activeTab === 'planner' && <WeeklyPlannerPage setActiveTab={handleSetActiveTab} />}
               {activeTab === 'library' && <ExerciseLibraryPage setActiveTab={handleSetActiveTab} />}
@@ -391,10 +407,16 @@ const MainAppLayout = () => {
       {showAuthModal && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-midnight-bg/95 backdrop-blur-xl animate-in fade-in">
           <AuthPage 
-            onClose={() => setShowAuthModal(false)}
+            onClose={() => {
+              setShowAuthModal(false);
+              setPostAuthTab(null);
+            }}
             onSuccess={() => {
               setShowAuthModal(false);
-              handleSetActiveTab('dashboard');
+              const targetTab = postAuthTab || 'dashboard';
+              setPostAuthTab(null);
+              window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+              setActiveTab(targetTab);
             }}
             onActivateAdminPortal={() => {
               setShowAuthModal(false);

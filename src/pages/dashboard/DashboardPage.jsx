@@ -29,6 +29,7 @@ import {
   Tooltip,
   CartesianGrid
 } from 'recharts';
+import { GymStreakTracker } from '../../components/dashboard/GymStreakTracker';
 import { useAuth } from '../../context/AuthContext';
 import { useWorkout } from '../../context/WorkoutContext';
 import { KG_TO_LBS } from '../../utils/weightCalculations';
@@ -425,6 +426,9 @@ export const DashboardPage = ({ setActiveTab }) => {
           </button>
         </div>
       </div>
+
+      {/* 2.45 Gym Streak Tracker (Immediately below Athlete Body Weight Tracker) */}
+      <GymStreakTracker onOpenAttendance={() => navigateTo('attendance')} />
 
       {/* 2.5 Today's Scheduled Routine Card (Monday - Sunday Split) */}
       {todayPlan && (

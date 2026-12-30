@@ -5,6 +5,7 @@ import {
   ArrowLeftRight,
   Dumbbell,
   Calendar,
+  CalendarCheck2,
   BookOpen,
   History,
   TrendingUp,
@@ -49,6 +50,15 @@ export const HOME_FEATURES = [
     icon: ArrowLeftRight,
     color: 'from-violet-500/20 to-purple-500/20 text-neon-violet border-neon-violet/40',
     description: 'Instant dual-direction metric & imperial conversions'
+  },
+  {
+    id: 'attendance',
+    label: 'Gym Attendance',
+    shortLabel: 'Attendance',
+    badge: 'Streak',
+    icon: CalendarCheck2,
+    color: 'from-emerald-500/20 to-teal-500/20 text-emerald-400 border-emerald-500/40',
+    description: 'Monthly gym calendar, 1-click check-in & streak tracker'
   },
   {
     id: 'tracker',

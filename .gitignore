@@ -35,3 +35,6 @@ dist-ssr
 .env*
 
 image.png
+
+# Local Marketing Media, Prompts & Reels (excluded from GitHub)
+Media_And_Prompts/

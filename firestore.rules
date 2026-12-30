@@ -174,6 +174,18 @@ service cloud.firestore {
       }
 
       // =======================================================================
+      // 1.8 GYM ATTENDANCE: /users/{userId}/gym_attendance/{attendanceDate}
+      // =======================================================================
+      match /gym_attendance/{attendanceDate} {
+        allow read, delete: if isOwner(userId) || isAdmin();
+
+        allow create, update: if isOwner(userId)
+          && request.resource.data.user_id == userId
+          && request.resource.data.attendance_date == attendanceDate
+          && (request.resource.data.status == 'attended' || request.resource.data.status == 'missed' || request.resource.data.status == 'rest');
+      }
+
+      // =======================================================================
       // 1.8 USER FEEDBACK COPIES: /users/{userId}/feedback/{feedbackId}
       // =======================================================================
       match /feedback/{feedbackId} {

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useAuth } from './AuthContext';
 import { 
   getUserWorkouts, 
@@ -7,6 +7,16 @@ import {
   saveWeeklyRoutine,
   getWeeklyRoutine
 } from '../services/firestore/firestoreService';
+import {
+  getUserAttendance,
+  upsertAttendanceRecord,
+  deleteAttendanceRecord,
+  assertAuthenticatedUser
+} from '../services/firestore/attendanceService';
+import {
+  getTodayIST,
+  calculateAttendanceStreaks
+} from '../utils/attendanceUtils';
 import { convertWeight, KG_TO_LBS } from '../utils/weightCalculations';
 import { 
   DEFAULT_WEEKLY_ROUTINE, 
@@ -476,6 +486,136 @@ export const WorkoutProvider = ({ children }) => {
     return () => { isMounted = false; };
   }, [currentUser, isDemoMode]);
 
+  // ============================================================================
+  // GYM ATTENDANCE & STREAK TRACKING (Authenticated users only, Firestore-backed)
+  // ============================================================================
+  const [attendanceRecords, setAttendanceRecords] = useState([]);
+  const [loadingAttendance, setLoadingAttendance] = useState(false);
+  const [savingAttendance, setSavingAttendance] = useState(false);
+  const [attendanceError, setAttendanceError] = useState(null);
+  const attendanceLockRef = useRef(false);
+
+  const loadAttendance = useCallback(async () => {
+    if (!currentUser?.uid || isDemoMode || currentUser?.isDemo) {
+      setAttendanceRecords([]);
+      setLoadingAttendance(false);
+      setAttendanceError(null);
+      return;
+    }
+    setLoadingAttendance(true);
+    setAttendanceError(null);
+    try {
+      const records = await getUserAttendance(currentUser.uid);
+      setAttendanceRecords(records || []);
+    } catch (err) {
+      console.warn('Error loading gym attendance:', err);
+      setAttendanceError('Unable to load attendance history.');
+    } finally {
+      setLoadingAttendance(false);
+    }
+  }, [currentUser?.uid, isDemoMode, currentUser?.isDemo]);
+
+  useEffect(() => {
+    loadAttendance();
+  }, [loadAttendance]);
+
+  const setAttendanceForDate = useCallback(async (dateStr, status) => {
+    const uid = assertAuthenticatedUser(currentUser, isDemoMode);
+    const todayStr = getTodayIST();
+    if (dateStr > todayStr) {
+      throw new Error('Future dates cannot be marked.');
+    }
+    if (attendanceLockRef.current) return null;
+    attendanceLockRef.current = true;
+    setSavingAttendance(true);
+    setAttendanceError(null);
+
+    try {
+      const saved = await upsertAttendanceRecord(uid, dateStr, status);
+      setAttendanceRecords((prev) =>
+        [saved, ...prev.filter((r) => r.attendance_date !== dateStr)].sort((a, b) =>
+          b.attendance_date.localeCompare(a.attendance_date)
+        )
+      );
+      return saved;
+    } catch (err) {
+      setAttendanceError(err.message || 'Failed to save attendance.');
+      throw err;
+    } finally {
+      attendanceLockRef.current = false;
+      setSavingAttendance(false);
+    }
+  }, [currentUser, isDemoMode]);
+
+  const removeAttendanceForDate = useCallback(async (dateStr) => {
+    const uid = assertAuthenticatedUser(currentUser, isDemoMode);
+    if (attendanceLockRef.current) return false;
+    attendanceLockRef.current = true;
+    setSavingAttendance(true);
+    setAttendanceError(null);
+
+    try {
+      await deleteAttendanceRecord(uid, dateStr);
+      setAttendanceRecords((prev) => prev.filter((r) => r.attendance_date !== dateStr));
+      return true;
+    } catch (err) {
+      setAttendanceError(err.message || 'Failed to delete attendance.');
+      throw err;
+    } finally {
+      attendanceLockRef.current = false;
+      setSavingAttendance(false);
+    }
+  }, [currentUser, isDemoMode]);
+
+  const markTodayAttended = useCallback(async () => {
+    const uid = assertAuthenticatedUser(currentUser, isDemoMode);
+    const todayStr = getTodayIST();
+    const existing = attendanceRecords.find((r) => r.attendance_date === todayStr);
+
+    if (existing?.status === 'attended') {
+      return {
+        result: 'already_attended',
+        date: todayStr,
+        message: "Today's gym attendance is already recorded.",
+      };
+    }
+
+    if (attendanceLockRef.current) return null;
+    attendanceLockRef.current = true;
+    setSavingAttendance(true);
+    setAttendanceError(null);
+
+    try {
+      const saved = await upsertAttendanceRecord(uid, todayStr, 'attended');
+      setAttendanceRecords((prev) =>
+        [saved, ...prev.filter((r) => r.attendance_date !== todayStr)].sort((a, b) =>
+          b.attendance_date.localeCompare(a.attendance_date)
+        )
+      );
+      return {
+        result: existing?.status === 'missed' ? 'updated_to_attended' : 'marked_attended',
+        date: todayStr,
+        record: saved,
+        message:
+          existing?.status === 'missed'
+            ? "Today's status updated to Gym Attended!"
+            : "Today's gym attendance recorded!",
+      };
+    } catch (err) {
+      setAttendanceError(err.message || 'Failed to mark today as attended.');
+      throw err;
+    } finally {
+      attendanceLockRef.current = false;
+      setSavingAttendance(false);
+    }
+  }, [currentUser, isDemoMode, attendanceRecords]);
+
+  const attendanceStreaks = useMemo(() => {
+    return calculateAttendanceStreaks(attendanceRecords, getTodayIST(), {
+      sundayRestDay: Boolean(userProfile?.sundayRestDay),
+    });
+  }, [attendanceRecords, userProfile?.sundayRestDay]);
+
   // Save configurations to localStorage (user-scoped)
   useEffect(() => {
     try {
@@ -613,7 +753,16 @@ export const WorkoutProvider = ({ children }) => {
     addExerciseToDayPlan,
     resetWeeklyRoutine,
     startRoutineDayWorkout,
-    saveWeeklyRoutineState
+    saveWeeklyRoutineState,
+    attendanceRecords,
+    loadingAttendance,
+    savingAttendance,
+    attendanceError,
+    attendanceStreaks,
+    markTodayAttended,
+    setAttendanceForDate,
+    removeAttendanceForDate,
+    refreshAttendance: loadAttendance
   };
 
   return (
