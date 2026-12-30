@@ -6,6 +6,7 @@ import {
   ArrowLeftRight,
   Dumbbell,
   Calendar,
+  CalendarCheck2,
   BookOpen,
   History,
   TrendingUp,
@@ -53,6 +54,10 @@ export const AboutUsPage = ({ setActiveTab }) => {
     {
       q: 'How do I transfer calculated barbell weights to my Workout Tracker?',
       a: 'In the Weight Calculator, tap "Use In Workout" or ⭐ "Favorite Rack". In the Workout Tracker, you will see a banner with your staged weight and a "Paste Calc" button on set rows to instantly apply that weight with one click!'
+    },
+    {
+      q: 'How does the Gym Attendance Calendar & Sunday Rest Day work?',
+      a: 'Sign in and open Gym Attendance to mark today as Present in one click, or tap any date to set Present (Green), Absent (Red), or Rest Day (Yellow). Enable "Sunday as Rest Day" below the status buttons to keep unmarked Sundays yellow so your streak continues without breaking.'
     }
   ];
 
@@ -110,6 +115,15 @@ export const AboutUsPage = ({ setActiveTab }) => {
       tabId: 'analytics',
       icon: TrendingUp,
       color: 'text-fuchsia-400'
+    },
+    {
+      step: '07',
+      title: 'Log Gym Attendance & Protect Your Streak',
+      desc: 'Use the 1-click "Mark Today as Gym Attended" shortcut or tap any date on the monthly calendar to mark Present, Absent, or Rest Day. Toggle "Sunday as Rest Day" so unmarked Sundays turn yellow and keep your streak alive.',
+      actionLabel: 'Open Gym Attendance',
+      tabId: 'attendance',
+      icon: CalendarCheck2,
+      color: 'text-emerald-400'
     }
   ];
 
